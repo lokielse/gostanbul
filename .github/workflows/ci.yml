@@ -1,8 +1,13 @@
 name: ci
 
+# main only changes through squash-merged pull requests.
 on:
-  push:
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -11,17 +16,33 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - run: go vet ./...
-      - run: go test ./...
+      - name: Test with coverage
+        run: go test -coverprofile=coverage.out ./...
       - name: Dogfood coverage report
-        run: |
-          go test -coverprofile=coverage.out ./...
-          go run . -o coverage
-      - uses: actions/upload-artifact@v4
+        run: go run . -o coverage
+      - uses: actions/upload-artifact@v7
         with:
-          name: coverage
+          name: coverage-${{ github.sha }}
           path: coverage/
+          if-no-files-found: error
+
+  goreleaser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Check config and build snapshot
+        uses: goreleaser/goreleaser-action@v7
+        with:
+          distribution: goreleaser
+          version: "~> v2"
+          args: release --snapshot --clean --skip=publish

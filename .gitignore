@@ -2,3 +2,4 @@
 *.out
 !/internal/profile/testdata/*.out
 /docs/superpowers/plans/
+/dist/
