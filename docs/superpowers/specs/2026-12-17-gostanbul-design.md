@@ -111,22 +111,29 @@ gostanbul [flags]
 ### 5.3 Metrics (definitions are normative)
 
 Terminology: a *block* is one profile entry `file:sl.sc,el.ec numStmt count`. A source line may be
-touched by several blocks. Note that cover instruments empty blocks too (`numStmt=0` with a real
-count), so every function with a body has at least one block.
+touched by several blocks. Columns are 1-based **byte** offsets; the end position is exclusive.
+Note that cover instruments empty blocks too (`numStmt=0` with a real count; an empty function
+yields a zero-width block such as `a.go:24.15,24.15 0 1`), so every function with a body has at
+least one block. Verified with Go 1.27.5: body blocks start at the first statement and end at
+column 1 of the closing-brace line (e.g. `11.3,12.1`), so they no longer include braces; older Go
+versions started body blocks at `{` and ended after `}`. Both shapes must be handled.
 
 - **Statements**: `Σ numStmt of blocks with count>0 / Σ numStmt`, over **all** blocks in the
   profile. This is the number `go test -cover` prints and what Codecov etc. report. (`go tool cover
   -func` only sums blocks inside `FuncDecl`s, so it differs when package-level `var x = func(){…}`
-  closures exist; see §6 for how this is tested.)
+  closures exist — verified: 54.5% vs 60.0% on a sample; see §6 for how this is tested.)
 - **Lines**:
-  - A block *contributes* to a line if it covers at least one token on that line other than
-    comments and the punctuation `{`, `}`, `:`, determined with `go/scanner`. Reason: cover starts a
-    body block at its `{` and ends it after `}`, so without this rule every `if err != nil {` line
-    with an unexecuted body would look partial and every lone `}` would look uncovered — which
-    contradicts the mockup and Istanbul.
-  - Exception: a function body's block contributes to the function's signature line (the line
-    holding the body's `{`), so the signature shows the entry count and the `not called` tag sits on
-    a red line, as in the mockup.
+  - A block *contributes* to a line if its column range on that line overlaps at least one token
+    other than comments and the punctuation `{`, `}`, `:`, determined with `go/scanner`.
+    Zero-width blocks contribute to no line. Reason: with old-style ranges (from `{` to after `}`)
+    every `if err != nil {` line with an unexecuted body would otherwise look partial and every lone
+    `}` uncovered — contradicting the mockup and Istanbul. With new-style ranges the rule is a no-op.
+  - Function signature line: the line of a `FuncDecl`'s `func` keyword is a code line whose hit
+    count is the function's *entry count* — the count of the function's first block by position
+    (zero-width blocks included, so `func Empty() {}` shows its real count). It is covered if that
+    count >0, otherwise uncovered. This makes the signature show `3x`, and the `not called` tag sit
+    on a red line, as in the mockup. Its state is computed from the entry count alone, ignoring
+    other blocks on the line (one-line functions are an accepted approximation).
   - A *code line* is a line with at least one contributing block. Blank, comment-only, and
     brace-only lines (`}`, `} else {`) are not code lines.
   - Each code line has a state: **covered** (all contributing blocks count>0), **partial** (some >0,
