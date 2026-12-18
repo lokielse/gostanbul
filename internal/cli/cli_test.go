@@ -2,8 +2,13 @@ package cli
 
 import (
 	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/lokielse/gostanbul/internal/resolve"
 )
 
 func runCLI(t *testing.T, dir string, args ...string) (code int, stdout, stderr string) {
@@ -78,5 +83,54 @@ func TestVersionFlag(t *testing.T) {
 	code, stdout, _ := runCLI(t, t.TempDir(), "-version")
 	if code != 0 || strings.TrimSpace(stdout) != "gostanbul dev" {
 		t.Errorf("exit %d, stdout %q", code, stdout)
+	}
+}
+
+func TestMatchExclude(t *testing.T) {
+	for _, c := range []struct {
+		pattern, rel string
+		want         bool
+	}{
+		{"*.pb.go", "x.pb.go", true},
+		{"*.pb.go", "api/v1/x.pb.go", true},
+		{"zz_generated*.go", "pkg/a/zz_generated.deepcopy.go", true},
+		{"internal/mocks", "internal/mocks/a/b.go", true},
+		{"internal/mocks", "internal/mocks/b.go", true},
+		{"internal/*/testutil", "internal/db/testutil/x.go", true},
+		{"internal/*/testutil", "internal/db/x.go", false},
+		{"clean/*", "clean/a.go", true},
+		{"internal/gen/*.go", "other/internal/gen/a.go", false},
+		{"*.pb.go", "api/x.go", false},
+		{"internal/mocks", "internal/mocksx/a.go", false},
+		{"mocks", "internal/mocks/a.go", false},
+	} {
+		if got := matchExclude(c.pattern, c.rel); got != c.want {
+			t.Errorf("matchExclude(%q, %q) = %v, want %v", c.pattern, c.rel, got, c.want)
+		}
+	}
+}
+
+func TestSkipReason(t *testing.T) {
+	err := fmt.Errorf("%s: %w: go list example.com/x: %s", "example.com/x/a.go", resolve.ErrNotFound, "line one\nline two\n")
+	got := skipReason("example.com/x/a.go", err)
+	if got != "source file not found: go list example.com/x: line one" {
+		t.Errorf("reason = %q", got)
+	}
+}
+
+func TestUnusedExcludeWarns(t *testing.T) {
+	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module example.com/x\n\ngo 1.26\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "a.go"), []byte("package x\n\nfunc F() {}\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "c.out"), []byte("mode: set\nexample.com/x/a.go:3.10,3.12 0 1\n"), 0o644)
+	code, _, stderr := runCLI(t, dir, "-profile", "c.out", "-o", "out", "-exclude", "nomatch/*", "-exclude", "*.go")
+	if code != 0 {
+		t.Fatalf("exit %d: %s", code, stderr)
+	}
+	if !strings.Contains(stderr, `warning: -exclude pattern "nomatch/*" matched no files`) {
+		t.Errorf("stderr = %q", stderr)
+	}
+	if strings.Contains(stderr, `"*.go"`) {
+		t.Errorf("used pattern warned: %q", stderr)
 	}
 }

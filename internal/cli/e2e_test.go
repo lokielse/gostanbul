@@ -349,3 +349,66 @@ func TestE2EPartialLineRendered(t *testing.T) {
 		t.Errorf("Never signature line = %q", never)
 	}
 }
+
+func TestE2EMergeTwoProfiles(t *testing.T) {
+	dir := sampleDir(t)
+	goRun(t, dir, "test", "-coverprofile=a.out", ".")
+	goRun(t, dir, "test", "-coverprofile=b.out", "./clean/")
+	code, _, stderr := runIn(t, dir, "-profile", "a.out", "-profile", "b.out", "-o", "out")
+	if code != 0 {
+		t.Fatalf("exit %d: %s", code, stderr)
+	}
+	// Recompute the statement counters by merging both profiles (set mode).
+	type blk struct {
+		file                    string
+		sl, sc, el, ec, numStmt int
+	}
+	seen := map[blk]bool{}
+	var covered, total int
+	for _, name := range []string{"a.out", "b.out"} {
+		ps, err := cover.ParseProfiles(filepath.Join(dir, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, p := range ps {
+			for _, b := range p.Blocks {
+				k := blk{p.FileName, b.StartLine, b.StartCol, b.EndLine, b.EndCol, b.NumStmt}
+				if !seen[k] {
+					seen[k] = true
+					total += b.NumStmt
+				}
+			}
+		}
+	}
+	hit := map[blk]bool{}
+	for _, name := range []string{"a.out", "b.out"} {
+		ps, _ := cover.ParseProfiles(filepath.Join(dir, name))
+		for _, p := range ps {
+			for _, b := range p.Blocks {
+				if b.Count > 0 {
+					hit[blk{p.FileName, b.StartLine, b.StartCol, b.EndLine, b.EndCol, b.NumStmt}] = true
+				}
+			}
+		}
+	}
+	for k := range hit {
+		covered += k.numStmt
+	}
+	s := readSummary(t, filepath.Join(dir, "out"))
+	if got := s.Total.Statements; got.Covered != covered || got.Total != total {
+		t.Errorf("statements %+v, want covered %d total %d", got, covered, total)
+	}
+	paths := map[string]bool{}
+	for _, p := range s.Packages {
+		paths[p.Path] = true
+	}
+	if !paths["clean"] || !paths["."] && !hasRootFile(t, dir) {
+		t.Errorf("packages = %v, want both root and clean", paths)
+	}
+}
+
+func hasRootFile(t *testing.T, dir string) bool {
+	t.Helper()
+	_, err := os.Stat(filepath.Join(dir, "out", "main.go.html"))
+	return err == nil
+}

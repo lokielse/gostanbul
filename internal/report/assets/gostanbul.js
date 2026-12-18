@@ -85,7 +85,8 @@
 
     function target() {
       document.querySelectorAll('tr.target').forEach(function (r) { r.classList.remove('target'); });
-      var id = decodeURIComponent(location.hash.slice(1));
+      var id = location.hash.slice(1);
+      try { id = decodeURIComponent(id); } catch (e) { /* malformed escape: use raw hash */ }
       var a = id && document.getElementById(id);
       if (a && a.closest) {
         var row = a.closest('tr');

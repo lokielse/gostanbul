@@ -165,7 +165,7 @@ func (w writer) render(rel, tmpl string, p *page) error {
 	p.Title = w.r.Title
 	p.Root = strings.Repeat("../", strings.Count(rel, "/"))
 	p.Version = w.opt.Version
-	p.Time = w.opt.GeneratedAt.Format("2006-01-02 15:04")
+	p.Time = w.opt.GeneratedAt.Format("2006-01-02 15:04 MST")
 	p.Git = gitText(w.opt.Git)
 	var b bytes.Buffer
 	if err := templates.ExecuteTemplate(&b, tmpl, p); err != nil {
@@ -217,7 +217,7 @@ func (w writer) index() error {
 			}
 			continue
 		}
-		rows = append(rows, row{Name: p.Path, Href: p.Path + "/index.html", Cells: w.cells(p.Metrics)})
+		rows = append(rows, row{Name: displayPath(p.Path), Href: p.Path + "/index.html", Cells: w.cells(p.Metrics)})
 	}
 	sort.SliceStable(rows, func(i, j int) bool { return rows[i].Name < rows[j].Name })
 	return w.render("index.html", "index.tmpl", &page{
@@ -229,12 +229,18 @@ func (w writer) index() error {
 	})
 }
 
+// displayPath is the label for a package path: external packages (stored under
+// _ext/) are listed by their full import path.
+func displayPath(p string) string {
+	return strings.TrimPrefix(p, "_ext/")
+}
+
 func (w writer) pkg(p *analyze.Package) error {
 	rel := p.Path + "/index.html"
 	pg := &page{
-		Name:    p.Path,
+		Name:    displayPath(p.Path),
 		Crumbs:  []crumb{{"All files", strings.Repeat("../", strings.Count(rel, "/")) + "index.html"}},
-		Current: p.Path,
+		Current: displayPath(p.Path),
 		Summary: w.cells(p.Metrics),
 	}
 	for _, f := range p.Files {
@@ -263,7 +269,7 @@ func (w writer) filePage(f *analyze.File) error {
 		NoSource: w.opt.NoSource,
 	}
 	if dir != "." {
-		pg.Crumbs = append(pg.Crumbs, crumb{dir, "index.html"})
+		pg.Crumbs = append(pg.Crumbs, crumb{displayPath(dir), "index.html"})
 	}
 	if w.opt.NoSource {
 		for _, fn := range f.Funcs {

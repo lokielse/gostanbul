@@ -183,6 +183,7 @@ func generate(cfg config, dir string, stderr io.Writer) (*analyze.Report, string
 		fmt.Fprintf(stderr, "warning: skipping %s: %s\n", name, reason)
 		skipped = append(skipped, name)
 	}
+	usedExcl := make([]bool, len(cfg.excludes))
 	for _, pf := range set.Files {
 		if !strings.HasSuffix(pf.Name, ".go") {
 			skip(pf.Name, "not a .go file (//line directive?)")
@@ -190,13 +191,14 @@ func generate(cfg config, dir string, stderr io.Writer) (*analyze.Report, string
 		}
 		loc, err := res.Resolve(pf.Name)
 		if errors.Is(err, resolve.ErrNotFound) {
-			skip(pf.Name, err.Error())
+			skip(pf.Name, skipReason(pf.Name, err))
 			continue
 		}
 		if err != nil {
 			return nil, "", err
 		}
-		if excluded(cfg.excludes, loc.Rel) {
+		if i := excludedBy(cfg.excludes, loc.Rel); i >= 0 {
+			usedExcl[i] = true
 			continue
 		}
 		src, err := os.ReadFile(loc.Abs)
@@ -208,6 +210,12 @@ func generate(cfg config, dir string, stderr io.Writer) (*analyze.Report, string
 			return nil, "", err
 		}
 		files = append(files, f)
+	}
+
+	for i, p := range cfg.excludes {
+		if !usedExcl[i] {
+			fmt.Fprintf(stderr, "warning: -exclude pattern %q matched no files\n", p)
+		}
 	}
 
 	title := cfg.title
@@ -229,13 +237,44 @@ func generate(cfg config, dir string, stderr io.Writer) (*analyze.Report, string
 	return r, cfg.out, nil
 }
 
-func excluded(patterns []string, rel string) bool {
-	for _, p := range patterns {
-		if ok, _ := path.Match(p, rel); ok {
+// skipReason turns a resolve error into a short reason: it drops the leading
+// "<name>: " (the warning already names the file) and keeps only the first line
+// of any go list stderr.
+func skipReason(name string, err error) string {
+	msg := strings.TrimPrefix(err.Error(), name+": ")
+	msg, _, _ = strings.Cut(msg, "\n")
+	return strings.TrimSpace(msg)
+}
+
+// matchExclude reports whether pattern excludes the module-relative path rel.
+// The pattern is a path.Match glob against rel; without a "/" it is also
+// matched against the base name; and it excludes everything under a directory
+// it matches.
+func matchExclude(pattern, rel string) bool {
+	if ok, _ := path.Match(pattern, rel); ok {
+		return true
+	}
+	if !strings.Contains(pattern, "/") {
+		if ok, _ := path.Match(pattern, path.Base(rel)); ok {
+			return true
+		}
+	}
+	for dir := path.Dir(rel); dir != "." && dir != "/"; dir = path.Dir(dir) {
+		if ok, _ := path.Match(pattern, dir); ok {
 			return true
 		}
 	}
 	return false
+}
+
+// excludedBy returns the index of the first pattern excluding rel, or -1.
+func excludedBy(patterns []string, rel string) int {
+	for i, p := range patterns {
+		if matchExclude(p, rel) {
+			return i
+		}
+	}
+	return -1
 }
 
 func version() string {

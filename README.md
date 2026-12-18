@@ -35,12 +35,26 @@ gostanbul            # reads coverage.out, writes ./coverage/index.html
 | `-title string` | module path | Report title |
 | `-no-source` | off | Omit source code from the report |
 | `-watermarks lo,hi` | `50,80` | Coloring thresholds in percent |
-| `-exclude glob` | | Exclude files by module-relative path glob; repeatable |
+| `-exclude glob` | | Exclude files by glob (see below); repeatable |
 | `-version` | | Print the version and exit |
 
 `-profile` and `-coverdir` can be combined; all inputs are merged (they must use the same
 cover mode). The output directory is created if missing. Files gostanbul does not generate
 (for example `.git/` or `CNAME` in a gh-pages checkout) are left alone.
+
+### `-exclude` patterns
+
+Each pattern is a `path.Match` glob matched against the module-relative file path
+(`**` is not supported).
+
+- `-exclude 'internal/gen/*.go'`: a glob on the full relative path.
+- `-exclude '*.pb.go'`: a pattern without `/` is also matched against the file name, so it
+  applies at any depth (`zz_generated*.go` works the same way).
+- `-exclude internal/mocks` or `-exclude 'internal/*/testutil'`: a pattern that matches a
+  directory excludes every file beneath it.
+
+A pattern that excludes nothing prints `warning: -exclude pattern "..." matched no files`
+on stderr (the exit code is unchanged).
 
 ## Metrics
 

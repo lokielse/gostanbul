@@ -366,3 +366,28 @@ func TestWriteRejectsEscapingPath(t *testing.T) {
 		})
 	}
 }
+
+func TestWriteExtLabels(t *testing.T) {
+	f := simpleFile("_ext/example.com/o/b/b.go", m(1, 2, 0, 0, 1, 2))
+	r := &analyze.Report{
+		Title: "t", Module: "m", Mode: "set",
+		Packages: []*analyze.Package{{Path: "_ext/example.com/o/b", Files: []*analyze.File{f}, Metrics: f.Metrics}},
+		Metrics:  f.Metrics,
+	}
+	files := allFiles(t, writeTo(t, r, goldenOpts(t.TempDir())))
+	idx := files["index.html"]
+	if !strings.Contains(idx, ">example.com/o/b<") || strings.Contains(idx, ">_ext/example.com/o/b<") {
+		t.Errorf("index label wrong:\n%s", idx)
+	}
+	if !strings.Contains(idx, `href="_ext/example.com/o/b/index.html"`) {
+		t.Errorf("index href changed:\n%s", idx)
+	}
+	pkg := files["_ext/example.com/o/b/index.html"]
+	if !strings.Contains(pkg, "All files</a> example.com/o/b") || strings.Contains(pkg, "_ext/example.com/o/b</h1>") {
+		t.Errorf("package page label wrong:\n%s", pkg)
+	}
+	file := files["_ext/example.com/o/b/b.go.html"]
+	if !strings.Contains(file, ">example.com/o/b<") || strings.Contains(file, ">_ext/example.com/o/b<") {
+		t.Errorf("file page breadcrumb wrong:\n%s", file)
+	}
+}
