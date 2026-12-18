@@ -255,6 +255,27 @@ func TestE2ESkipsLineDirective(t *testing.T) {
 	if !found {
 		t.Errorf("skipped = %v", s.Skipped)
 	}
+	// Parse (after the directive) ran but its blocks are under parser.y:
+	// it must not appear as a "not called" function of parser.go.
+	genFound := false
+	for _, p := range s.Packages {
+		if p.Path == "gen" {
+			genFound = true
+			if fn := p.Total.Functions; fn.Total == 0 || fn.Covered != fn.Total {
+				t.Errorf("gen functions %+v, want all called", fn)
+			}
+		}
+	}
+	if !genFound {
+		t.Error("gen package missing from summary")
+	}
+	page, err := os.ReadFile(filepath.Join(dir, "out", "gen", "parser.go.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(page), "not called") {
+		t.Error("gen/parser.go.html has a not called tag")
+	}
 }
 
 func TestE2EExclude(t *testing.T) {

@@ -277,8 +277,9 @@ func TestGo127Fixture(t *testing.T) {
 }
 
 // A //line directive must not remap function positions: profile blocks use
-// raw positions of the .go file (entries after the directive are reported
-// under the directive's file name and skipped by the caller).
+// raw positions of the .go file. Functions after the directive are reported
+// by cover under the directive's file name (skipped by the caller), so they
+// must yield neither a Func nor a signature line here.
 func TestLineDirectiveIgnored(t *testing.T) {
 	src := "package gen\n" + //  1
 		"\n" + //                        2
@@ -294,14 +295,17 @@ func TestLineDirectiveIgnored(t *testing.T) {
 		"\treturn len(s)\n" + //            12
 		"}\n" //                            13
 	f := mustAnalyze(t, src, b(3, 24, 4, 11, 1, 1), b(4, 11, 6, 3, 1, 1), b(7, 2, 7, 11, 1, 0))
-	if len(f.Funcs) != 2 {
-		t.Fatalf("funcs = %+v", f.Funcs)
+	if len(f.Funcs) != 1 {
+		t.Fatalf("funcs = %+v, want only Before", f.Funcs)
 	}
 	if fn := f.Funcs[0]; fn.Name != "Before" || fn.Line != 3 || fn.Statements != (Counter{2, 3}) {
 		t.Errorf("Before = %+v", fn)
 	}
-	if fn := f.Funcs[1]; fn.Name != "Parse" || fn.Line != 11 || fn.Called || fn.Statements.Total != 0 {
-		t.Errorf("Parse = %+v", fn)
+	if f.Metrics.Functions != (Counter{1, 1}) {
+		t.Errorf("functions = %+v, want 1/1", f.Metrics.Functions)
+	}
+	if f.Lines[10].State != NonCode {
+		t.Errorf("line 11 (func Parse) state %s, want NonCode", stateName(f.Lines[10].State))
 	}
 	if f.Lines[0].State != NonCode {
 		t.Errorf("line 1 state %s, want NonCode", stateName(f.Lines[0].State))

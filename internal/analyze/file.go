@@ -128,6 +128,12 @@ func AnalyzeFile(name, rel string, src []byte, blocks []profile.Block) (*File, e
 		if !ok || fd.Body == nil {
 			continue
 		}
+		// After a //line directive, cover reports the function's blocks under
+		// the directive's file name; those entries are skipped by the caller,
+		// so the function belongs to no file here (spec §5.2).
+		if fset.PositionFor(fd.Pos(), true).Filename != name {
+			continue
+		}
 		lb, rb := fset.PositionFor(fd.Body.Lbrace, false), fset.PositionFor(fd.Body.Rbrace, false)
 		lo, hi := pos{lb.Line, lb.Column}, pos{rb.Line, rb.Column}
 		fn := Func{Name: funcName(fd), Line: fset.PositionFor(fd.Type.Func, false).Line}
