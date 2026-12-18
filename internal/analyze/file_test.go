@@ -275,3 +275,35 @@ func TestGo127Fixture(t *testing.T) {
 		t.Errorf("Name/Rel/Src not preserved")
 	}
 }
+
+// A //line directive must not remap function positions: profile blocks use
+// raw positions of the .go file (entries after the directive are reported
+// under the directive's file name and skipped by the caller).
+func TestLineDirectiveIgnored(t *testing.T) {
+	src := "package gen\n" + //  1
+		"\n" + //                        2
+		"func Before(n int) int {\n" + // 3
+		"\tif n > 0 {\n" + //               4
+		"\t\treturn n\n" + //               5
+		"\t}\n" + //                        6
+		"\treturn -n\n" + //                7
+		"}\n" + //                          8
+		"\n" + //                           9
+		"//line parser.y:1\n" + //          10
+		"func Parse(s string) int {\n" + // 11
+		"\treturn len(s)\n" + //            12
+		"}\n" //                            13
+	f := mustAnalyze(t, src, b(3, 24, 4, 11, 1, 1), b(4, 11, 6, 3, 1, 1), b(7, 2, 7, 11, 1, 0))
+	if len(f.Funcs) != 2 {
+		t.Fatalf("funcs = %+v", f.Funcs)
+	}
+	if fn := f.Funcs[0]; fn.Name != "Before" || fn.Line != 3 || fn.Statements != (Counter{2, 3}) {
+		t.Errorf("Before = %+v", fn)
+	}
+	if fn := f.Funcs[1]; fn.Name != "Parse" || fn.Line != 11 || fn.Called || fn.Statements.Total != 0 {
+		t.Errorf("Parse = %+v", fn)
+	}
+	if f.Lines[0].State != NonCode {
+		t.Errorf("line 1 state %s, want NonCode", stateName(f.Lines[0].State))
+	}
+}

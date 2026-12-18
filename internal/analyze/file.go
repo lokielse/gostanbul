@@ -128,9 +128,9 @@ func AnalyzeFile(name, rel string, src []byte, blocks []profile.Block) (*File, e
 		if !ok || fd.Body == nil {
 			continue
 		}
-		lb, rb := fset.Position(fd.Body.Lbrace), fset.Position(fd.Body.Rbrace)
+		lb, rb := fset.PositionFor(fd.Body.Lbrace, false), fset.PositionFor(fd.Body.Rbrace, false)
 		lo, hi := pos{lb.Line, lb.Column}, pos{rb.Line, rb.Column}
-		fn := Func{Name: funcName(fd), Line: fset.Position(fd.Type.Func).Line}
+		fn := Func{Name: funcName(fd), Line: fset.PositionFor(fd.Type.Func, false).Line}
 		var entry int64
 		first := true
 		for _, b := range sorted {
