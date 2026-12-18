@@ -6,7 +6,9 @@
       "release-type": "go",
       "package-name": "gostanbul",
       "include-component-in-tag": false,
-      "changelog-path": "CHANGELOG.md"
+      "changelog-path": "CHANGELOG.md",
+      "initial-version": "0.1.0",
+      "bump-minor-pre-major": true
     }
   }
 }
