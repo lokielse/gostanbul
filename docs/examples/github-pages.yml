@@ -1,11 +1,8 @@
 # Example: publish a gostanbul coverage report to GitHub Pages on every push to main.
+# Copy to .github/workflows/coverage-pages.yml and set
+# Settings → Pages → Source to "GitHub Actions".
 #
-# Note: github.com/lokielse/gostanbul is a private repository, so
-# `go run github.com/lokielse/gostanbul@latest` needs GOPRIVATE=github.com/lokielse/*
-# plus a token with read access to that repo (configured for git), or you can vendor a
-# prebuilt gostanbul binary instead.
-#
-# Warning: Pages sites are public. For private code add -no-source to the gostanbul call.
+# Pages sites are public. For private code add -no-source to the gostanbul call.
 name: coverage-pages
 
 on:
@@ -28,17 +25,17 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - run: go test -coverprofile=coverage.out ./...
       - run: go run github.com/lokielse/gostanbul@latest -o coverage
       # Private code? Omit the source listings instead:
       # - run: go run github.com/lokielse/gostanbul@latest -no-source -o coverage
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: coverage
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
