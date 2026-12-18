@@ -1,0 +1,33 @@
+{{template "head" .}}
+{{.Widgets}}
+<input id="filter" type="search" placeholder="Filter:" aria-label="Filter">
+</div>
+{{template "status" .}}
+<div class="pad">
+<table class="coverage-summary">
+<thead>
+<tr>
+<th data-type="string" class="file sorted asc">File</th>
+<th data-type="number" class="bar"></th>
+<th data-type="number" class="pct">Statements</th>
+<th data-type="number" class="abs"></th>
+<th data-type="number" class="pct">Functions</th>
+<th data-type="number" class="abs"></th>
+<th data-type="number" class="pct">Lines</th>
+<th data-type="number" class="abs"></th>
+</tr>
+</thead>
+<tbody>
+{{- range .Rows}}
+<tr class="{{.Cells.Statements.Level}}">
+<td class="file {{.Cells.Statements.Level}}" data-value="{{.Name}}"><a href="{{.Href}}">{{.Name}}</a></td>
+<td class="bar {{.Cells.Statements.Level}}" data-value="{{.Cells.Statements.Value}}"><span class="pb"><i style="width:{{.Cells.Statements.Width}}%"></i></span></td>
+{{template "cells" .Cells.Statements}}
+{{template "cells" .Cells.Functions}}
+{{template "cells" .Cells.Lines}}
+</tr>
+{{- end}}
+</tbody>
+</table>
+</div>
+{{template "foot" .}}

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code coverage report for internal/store/db.go · github.com/x/proj</title>
+<link rel="stylesheet" href="../../assets/gostanbul.css">
+</head>
+<body>
+<div class="wrapper">
+<div class="pad">
+<div class="report-title">github.com/x/proj</div>
+<h1><a href="../../index.html">All files</a> / <a href="index.html">internal/store</a> db.go</h1>
+<div class="summary">
+<span class="metric"><b>66.66%</b> Statements <span class="fraction">4/6</span></span>
+<span class="metric"><b>50%</b> Functions <span class="fraction">1/2</span></span>
+<span class="metric"><b>57.14%</b> Lines <span class="fraction">4/7</span></span>
+</div>
+<p class="hint">Press <b>n</b> or <b>j</b> to go to the next uncovered block, <b>b</b>, <b>p</b> or <b>k</b> for the previous block.</p>
+</div>
+<div class="status-line medium"></div>
+<table class="source chroma">
+<tbody>
+<tr class="cline-neutral"><td class="line-number"><a id="L1" href="#L1">1</a></td><td class="line-hits"></td><td class="line-code"><span class="kn">package</span><span class="w"> </span><span class="nx">store</span></td></tr>
+<tr class="cline-neutral"><td class="line-number"><a id="L2" href="#L2">2</a></td><td class="line-hits"></td><td class="line-code"></td></tr>
+<tr class="cline-neutral"><td class="line-number"><a id="L3" href="#L3">3</a></td><td class="line-hits"></td><td class="line-code"><span class="kn">import</span><span class="w"> </span><span class="s">&#34;fmt&#34;</span></td></tr>
+<tr class="cline-neutral"><td class="line-number"><a id="L4" href="#L4">4</a></td><td class="line-hits"></td><td class="line-code"></td></tr>
+<tr class="cline-neutral"><td class="line-number"><a id="L5" href="#L5">5</a></td><td class="line-hits"></td><td class="line-code"><span class="c1">// Get reads one item.</span></td></tr>
+<tr class="cline-yes"><td class="line-number"><a id="L6" href="#L6">6</a></td><td class="line-hits">3x</td><td class="line-code"><span class="kd">func</span><span class="w"> </span><span class="nf">Get</span><span class="p">(</span><span class="nx">id</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td></tr>
+<tr class="cline-yes"><td class="line-number"><a id="L7" href="#L7">7</a></td><td class="line-hits">3x</td><td class="line-code"><span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">id</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span></td></tr>
+<tr class="cline-no"><td class="line-number"><a id="L8" href="#L8">8</a></td><td class="line-hits">0x</td><td class="line-code"><span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="s">&#34;&#34;</span><span class="p">,</span><span class="w"> </span><span class="nx">fmt</span><span class="p">.</span><span class="nf">Errorf</span><span class="p">(</span><span class="s">&#34;bad id %d&#34;</span><span class="p">,</span><span class="w"> </span><span class="nx">id</span><span class="p">)</span></td></tr>
+<tr class="cline-neutral"><td class="line-number"><a id="L9" href="#L9">9</a></td><td class="line-hits"></td><td class="line-code"><span class="w">	</span><span class="p">}</span></td></tr>
+<tr class="cline-partial"><td class="line-number"><a id="L10" href="#L10">10</a></td><td class="line-hits">3x</td><td class="line-code"><span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cstat-no"><span class="k">return</span><span class="w"> </span><span class="s">&#34;zero &lt;&amp;&gt;&#34;</span><span class="p">,</span><span class="w"> </span><span class="kc">nil</span></span><span class="w"> </span><span class="p">}</span></td></tr>
+<tr class="cline-yes"><td class="line-number"><a id="L11" href="#L11">11</a></td><td class="line-hits">3x</td><td class="line-code"><span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="s">&#34;item&#34;</span><span class="p">,</span><span class="w"> </span><span class="kc">nil</span></td></tr>
+<tr class="cline-neutral"><td class="line-number"><a id="L12" href="#L12">12</a></td><td class="line-hits"></td><td class="line-code"><span class="p">}</span></td></tr>
+<tr class="cline-neutral"><td class="line-number"><a id="L13" href="#L13">13</a></td><td class="line-hits"></td><td class="line-code"></td></tr>
+<tr class="cline-no"><td class="line-number"><a id="L14" href="#L14">14</a></td><td class="line-hits">0x</td><td class="line-code"><span class="kd">func</span><span class="w"> </span><span class="nf">Migrate</span><span class="p">(</span><span class="p">)</span><span class="w"> </span><span class="kt">error</span><span class="w"> </span><span class="p">{</span><span class="fn-tag">not called</span></td></tr>
+<tr class="cline-no"><td class="line-number"><a id="L15" href="#L15">15</a></td><td class="line-hits">0x</td><td class="line-code"><span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="kc">nil</span></td></tr>
+<tr class="cline-neutral"><td class="line-number"><a id="L16" href="#L16">16</a></td><td class="line-hits"></td><td class="line-code"><span class="p">}</span></td></tr>
+<tr class="cline-neutral"><td class="line-number"><a id="L17" href="#L17">17</a></td><td class="line-hits"></td><td class="line-code"></td></tr>
+</tbody>
+</table>
+<div class="footer">Code coverage generated by gostanbul test at 2026-12-17 18:02 · main @ a1b2c3d</div>
+</div>
+<script src="../../assets/gostanbul.js"></script>
+</body>
+</html>
+
