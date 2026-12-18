@@ -87,7 +87,7 @@ func TestHighlightMissedRange(t *testing.T) {
 }
 
 func TestHighlightMultibyte(t *testing.T) {
-	line := "\ts := \"中文\"; if x { return }"
+	line := "\ts := \"€✓\"; if x { return }"
 	start := strings.Index(line, "return") + 1
 	f := mkFile(line)
 	f.Lines[0].Missed = []analyze.Range{{Start: start, End: start + len("return")}}
@@ -99,7 +99,7 @@ func TestHighlightMultibyte(t *testing.T) {
 		t.Fatalf("got %q in %s", g, got[0])
 	}
 	// boundary inside a rune must not produce invalid UTF-8
-	cut := strings.Index(line, "中") + 2 // mid-rune (1-based col => byte idx+1)
+	cut := strings.Index(line, "€") + 2 // mid-rune (1-based col => byte idx+1)
 	f.Lines[0].Missed = []analyze.Range{{Start: cut, End: cut + 1}}
 	got, _ = highlightLines(f)
 	if !utf8.ValidString(string(got[0])) {

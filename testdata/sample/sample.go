@@ -16,11 +16,11 @@ func Get(key string, strict bool) (string, error) {
 		msg := "empty key"
 		return "", &keyError{msg}
 	}
-	if strict && key != "中文" { return "", &keyError{"strict"} }
+	if strict && key != "€✓" { return "", &keyError{"strict"} }
 	upper := func(s string) string {
 		return strings.ToUpper(s)
 	}
-	greeting := "你好, " + upper(key)
+	greeting := "héllo, " + upper(key)
 	n := double(len(key))
 	_ = n
 	return greeting, nil

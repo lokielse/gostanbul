@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Go 覆盖率报告 · 布局草图 v1</title>
+<title>Go coverage report · layout sketch v1</title>
 <style>
   :root{
     --bg:#f6f7f9; --panel:#fff; --line:#e4e7ec; --text:#1d2433; --muted:#6b7280;
@@ -88,26 +88,26 @@
 <body>
 
 <div class="intro">
-  <h1>首页布局：三个方向</h1>
-  <p>先选整体结构。配色、字体、深色模式之后再细调。下面三个都是同一个假项目 <code>myproject</code> 的报告。</p>
+  <h1>Index layout: three directions</h1>
+  <p>Pick the overall structure first; colors, fonts and dark mode come later. All three show the same fake project <code>myproject</code> report.</p>
 </div>
 
 <div class="options">
 <!-- ============ A ============ -->
 <section class="option">
-  <div class="opt-head"><span class="letter">A</span><h2>Istanbul 风格：汇总表，逐层进入</h2><span>和 JS 那边的 lcov-report 最像，熟悉、干净</span><button class="choose" data-choice="a" onclick="toggleSelect(this)">选这个</button></div>
+  <div class="opt-head"><span class="letter">A</span><h2>Istanbul style: summary table with drill-down</h2><span>Closest to the JS lcov-report: familiar and clean</span><button class="choose" data-choice="a" onclick="toggleSelect(this)">Choose this</button></div>
   <div class="frame">
     <div class="chrome"><i></i><i></i><i></i><span class="url">you.github.io/myproject/coverage/</span></div>
-    <div class="topbar"><span class="brand">myproject</span><span class="crumb"><b>全部文件</b></span><span class="spacer"></span><span class="search">搜索文件 / 函数 <kbd>/</kbd></span><span class="theme">☀️</span></div>
+    <div class="topbar"><span class="brand">myproject</span><span class="crumb"><b>All files</b></span><span class="spacer"></span><span class="search">Search files / functions <kbd>/</kbd></span><span class="theme">☀️</span></div>
     <div class="pad">
       <div class="cards">
-        <div class="card"><div class="k">语句覆盖率</div><div class="v pm">78.4%</div><div class="s">1,962 / 2,503</div></div>
-        <div class="card"><div class="k">函数覆盖率</div><div class="v pg">82.1%</div><div class="s">174 / 212</div></div>
-        <div class="card"><div class="k">文件</div><div class="v">46</div><div class="s">7 个低于 50%</div></div>
-        <div class="card"><div class="k">生成于</div><div class="v" style="font-size:18px;padding-top:6px">a1b2c3d</div><div class="s">main · 2026-12-17 18:02</div></div>
+        <div class="card"><div class="k">Statement coverage</div><div class="v pm">78.4%</div><div class="s">1,962 / 2,503</div></div>
+        <div class="card"><div class="k">Function coverage</div><div class="v pg">82.1%</div><div class="s">174 / 212</div></div>
+        <div class="card"><div class="k">Files</div><div class="v">46</div><div class="s">7 below 50%</div></div>
+        <div class="card"><div class="k">Generated at</div><div class="v" style="font-size:18px;padding-top:6px">a1b2c3d</div><div class="s">main · 2026-12-17 18:02</div></div>
       </div>
       <table>
-        <tr><th>路径</th><th>语句</th><th></th><th>函数</th><th>未覆盖语句</th></tr>
+        <tr><th>Path</th><th>Statements</th><th></th><th>Functions</th><th>Uncovered statements</th></tr>
         <tr><td class="name dir">internal/auth/</td><td><span class="bar g"><i style="width:91%"></i></span></td><td class="pct pg">91.2%</td><td>12/13</td><td class="muted">27</td></tr>
         <tr><td class="name dir">internal/store/</td><td><span class="bar m"><i style="width:53%"></i></span></td><td class="pct pm">52.7%</td><td>8/15</td><td class="muted">203</td></tr>
         <tr><td class="name dir">internal/api/</td><td><span class="bar g"><i style="width:84%"></i></span></td><td class="pct pg">84.0%</td><td>41/47</td><td class="muted">96</td></tr>
@@ -121,10 +121,10 @@
 
 <!-- ============ B ============ -->
 <section class="option">
-  <div class="opt-head"><span class="letter">B</span><h2>IDE 风格：左侧常驻目录树，右侧看内容</h2><span>像在 VS Code 里翻文件，切换文件不用来回跳页</span><button class="choose" data-choice="b" onclick="toggleSelect(this)">选这个</button></div>
+  <div class="opt-head"><span class="letter">B</span><h2>IDE style: persistent tree on the left, content on the right</h2><span>Browse files like in VS Code, no page hopping</span><button class="choose" data-choice="b" onclick="toggleSelect(this)">Choose this</button></div>
   <div class="frame">
     <div class="chrome"><i></i><i></i><i></i><span class="url">you.github.io/myproject/coverage/internal/store/db.go.html#L44</span></div>
-    <div class="topbar"><span class="brand">myproject</span><span class="pill m">78.4% 语句</span><span class="pill g">82.1% 函数</span><span class="spacer"></span><span class="search">搜索文件 / 函数 <kbd>/</kbd></span><span class="theme">☀️</span></div>
+    <div class="topbar"><span class="brand">myproject</span><span class="pill m">78.4% Statements</span><span class="pill g">82.1% Functions</span><span class="spacer"></span><span class="search">Search files / functions <kbd>/</kbd></span><span class="theme">☀️</span></div>
     <div class="split">
       <div class="tree">
         <div><span>▾ internal</span><span class="pm">72%</span></div>
@@ -139,10 +139,10 @@
         <div><span><i class="dot" style="background:var(--good)"></i>main.go</span><span class="pg">100%</span></div>
       </div>
       <div class="pad">
-        <div class="filehead"><b style="font-family:var(--mono)">internal/store/db.go</b><span class="pill m">52.7%</span><span class="muted">函数：</span>
+        <div class="filehead"><b style="font-family:var(--mono)">internal/store/db.go</b><span class="pill m">52.7%</span><span class="muted">Functions: </span>
           <span class="pill g">Open 100%</span><span class="pill m">Get 80%</span><span class="pill b">Migrate 0%</span></div>
         <div class="code">
-          <div class="row"><span class="ln">40</span><span class="hit"></span><span class="src"><span class="cm">// Get 按 id 读取一条记录</span></span></div>
+          <div class="row"><span class="ln">40</span><span class="hit"></span><span class="src"><span class="cm">// Get reads one record by id</span></span></div>
           <div class="row cov"><span class="ln">41</span><span class="hit">×3</span><span class="src"><span class="kw">func</span> (s *Store) <span class="fn">Get</span>(ctx context.Context, id <span class="kw">int64</span>) (*Item, <span class="kw">error</span>) {</span></div>
           <div class="row cov"><span class="ln">42</span><span class="hit">×3</span><span class="src">    row, err := s.<span class="fn">query</span>(ctx, <span class="str">"SELECT * FROM items WHERE id=?"</span>, id)</span></div>
           <div class="row"><span class="ln">43</span><span class="hit"></span><span class="src">    <span class="kw">if</span> err != <span class="kw">nil</span> {</span></div>
@@ -162,14 +162,14 @@
 
 <!-- ============ C ============ -->
 <section class="option">
-  <div class="opt-head"><span class="letter">C</span><h2>仪表盘风格：热力图 + “最该补测试”排行</h2><span>一眼看出薄弱区域，表格放在下面</span><button class="choose" data-choice="c" onclick="toggleSelect(this)">选这个</button></div>
+  <div class="opt-head"><span class="letter">C</span><h2>Dashboard: heatmap + "most worth testing" ranking</h2><span>Weak spots at a glance, table below</span><button class="choose" data-choice="c" onclick="toggleSelect(this)">Choose this</button></div>
   <div class="frame">
     <div class="chrome"><i></i><i></i><i></i><span class="url">you.github.io/myproject/coverage/</span></div>
-    <div class="topbar"><span class="brand">myproject</span><span class="pill m">78.4% 语句</span><span class="pill g">82.1% 函数</span><span class="muted" style="font-size:12px">main · a1b2c3d</span><span class="spacer"></span><span class="search">搜索文件 / 函数 <kbd>/</kbd></span><span class="theme">☀️</span></div>
+    <div class="topbar"><span class="brand">myproject</span><span class="pill m">78.4% Statements</span><span class="pill g">82.1% Functions</span><span class="muted" style="font-size:12px">main · a1b2c3d</span><span class="spacer"></span><span class="search">Search files / functions <kbd>/</kbd></span><span class="theme">☀️</span></div>
     <div class="pad">
       <div class="dash">
         <div class="panel">
-          <h3>覆盖率热力图（方块大小 = 代码量，颜色 = 覆盖率）</h3>
+          <h3>Coverage heatmap (size = code size, color = coverage)</h3>
           <div class="tm">
             <div style="grid-column:span 3;grid-row:span 2;background:#16a34a">internal/api<br>84%</div>
             <div style="grid-column:span 2;grid-row:span 2;background:#d97706">internal/store<br>53%</div>
@@ -182,25 +182,25 @@
           </div>
         </div>
         <div class="panel rank">
-          <h3>最该补测试的函数（未覆盖语句最多）</h3>
-          <div><span>queue.(*Worker).Run</span><span class="pb">0% · 46 句</span></div>
-          <div><span>store.Migrate</span><span class="pb">0% · 31 句</span></div>
-          <div><span>api.(*Server).handleUpload</span><span class="pm">38% · 27 句</span></div>
-          <div><span>queue.retryWithBackoff</span><span class="pb">12% · 22 句</span></div>
-          <div><span>store.(*Store).Tx</span><span class="pm">55% · 18 句</span></div>
+          <h3>Functions most worth testing (most uncovered statements)</h3>
+          <div><span>queue.(*Worker).Run</span><span class="pb">0% · 46 stmts</span></div>
+          <div><span>store.Migrate</span><span class="pb">0% · 31 stmts</span></div>
+          <div><span>api.(*Server).handleUpload</span><span class="pm">38% · 27 stmts</span></div>
+          <div><span>queue.retryWithBackoff</span><span class="pb">12% · 22 stmts</span></div>
+          <div><span>store.(*Store).Tx</span><span class="pm">55% · 18 stmts</span></div>
         </div>
       </div>
       <table style="margin-top:14px">
-        <tr><th>路径</th><th>语句</th><th></th><th>函数</th></tr>
+        <tr><th>Path</th><th>Statements</th><th></th><th>Functions</th></tr>
         <tr><td class="name dir">internal/queue/</td><td><span class="bar b"><i style="width:31%"></i></span></td><td class="pct pb">31.4%</td><td>5/18</td></tr>
         <tr><td class="name dir">internal/store/</td><td><span class="bar m"><i style="width:53%"></i></span></td><td class="pct pm">52.7%</td><td>8/15</td></tr>
-        <tr><td class="name dir muted">… 按覆盖率从低到高排</td><td></td><td></td><td></td></tr>
+        <tr><td class="name dir muted">… sorted by coverage, lowest first</td><td></td><td></td><td></td></tr>
       </table>
     </div>
   </div>
 </section>
 
 </div>
-<div class="footer">点“选这个”或在对话里告诉我你倾向哪一个，或者想把哪几个的部分拼起来（比如“B 的目录树 + C 的排行”）。</div>
+<div class="footer">Pick one with "Choose this", or say which parts to combine (e.g. "B's tree + C's ranking").</div>
 </body>
 </html>
