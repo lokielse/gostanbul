@@ -15,7 +15,8 @@ ready for GitHub Pages.
 [![CI](https://github.com/lokielse/gostanbul/actions/workflows/ci.yml/badge.svg)](https://github.com/lokielse/gostanbul/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**[Live demo](https://lokielse.github.io/gostanbul/)** — gostanbul's own coverage, rebuilt on every push
+**[Live demo](https://lokielse.github.io/gostanbul/)** — gostanbul's own coverage, rebuilt on every push ·
+**[Example project](https://github.com/lokielse/gostanbul-example)** — unit + integration coverage of a Go service, merged
 
 <img src="docs/images/report-index.png" width="820" alt="gostanbul coverage report index: statements, functions and lines per Go package, with colored coverage bars">
 
@@ -86,6 +87,11 @@ gostanbul -profile coverage.out -coverdir covdata
 Copy [`docs/examples/github-pages.yml`](docs/examples/github-pages.yml) to
 `.github/workflows/`, then set **Settings → Pages → Source** to **GitHub Actions**.
 Every push to `main` publishes a fresh report, like the [live demo](https://lokielse.github.io/gostanbul/).
+
+For a complete setup — unit tests with `-coverpkg`, an integration run of a `go build -cover`
+binary, one merged report and a job summary in CI — see
+**[gostanbul-example](https://github.com/lokielse/gostanbul-example)**
+([live report](https://lokielse.github.io/gostanbul-example/)).
 
 > **Pages sites are public**, even for private repositories. For private code, pass
 > `-no-source`: the report keeps all numbers and a per-function table but contains no source.
