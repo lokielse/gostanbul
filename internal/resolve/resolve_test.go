@@ -112,3 +112,30 @@ func TestNewWithoutGoMod(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 }
+
+func TestResolveExternalUnknownIncludesStderr(t *testing.T) {
+	dir := tempModule(t)
+	r, _ := New(dir)
+	for i := 0; i < 2; i++ { // second call exercises the cache
+		_, err := r.Resolve("example.com/unknown/q.go")
+		if !errors.Is(err, ErrNotFound) {
+			t.Fatalf("err = %v", err)
+		}
+		if !strings.Contains(err.Error(), "go list example.com/unknown:") || !strings.Contains(err.Error(), "example.com/unknown") {
+			t.Fatalf("missing go list stderr: %v", err)
+		}
+		if strings.HasSuffix(err.Error(), ": ") {
+			t.Fatalf("empty stderr: %v", err)
+		}
+	}
+}
+
+func TestResolveGoNotStartable(t *testing.T) {
+	dir := tempModule(t)
+	r, _ := New(dir)
+	t.Setenv("PATH", t.TempDir())
+	_, err := r.Resolve("example.com/other/b/b.go")
+	if err == nil || errors.Is(err, ErrNotFound) {
+		t.Fatalf("want non-NotFound error, got %v", err)
+	}
+}

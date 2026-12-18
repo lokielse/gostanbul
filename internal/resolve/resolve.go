@@ -31,7 +31,7 @@ type Resolver struct {
 	module string
 
 	mu    sync.Mutex
-	cache map[string]string // import path -> directory ("" if unknown)
+	cache map[string]listResult // import path -> go list result
 }
 
 // New reads dir/go.mod and returns a Resolver for it.
@@ -44,7 +44,7 @@ func New(dir string) (*Resolver, error) {
 	if mod == "" {
 		return nil, fmt.Errorf("no module path found in %s", filepath.Join(dir, "go.mod"))
 	}
-	return &Resolver{dir: dir, module: mod, cache: map[string]string{}}, nil
+	return &Resolver{dir: dir, module: mod, cache: map[string]listResult{}}, nil
 }
 
 // Module returns the main module path.
@@ -66,10 +66,16 @@ func (r *Resolver) Resolve(name string) (Location, error) {
 		loc.Abs = filepath.Join(r.dir, filepath.FromSlash(rest))
 		loc.Rel = rest
 	default:
-		pkgDir, err := r.pkgDir(path.Dir(name))
-		if err != nil || pkgDir == "" {
-			return Location{}, fmt.Errorf("%s: %w", name, ErrNotFound)
+		pkg := path.Dir(name)
+		res := r.pkgDir(pkg)
+		if res.err != nil {
+			var ee *exec.ExitError
+			if errors.As(res.err, &ee) {
+				return Location{}, fmt.Errorf("%s: %w: go list %s: %s", name, ErrNotFound, pkg, res.stderr)
+			}
+			return Location{}, fmt.Errorf("%s: go list %s: %w", name, pkg, res.err)
 		}
+		pkgDir := res.dir
 		loc.Abs = filepath.Join(pkgDir, path.Base(name))
 		loc.Rel = "_ext/" + name
 		loc.External = true
@@ -80,22 +86,36 @@ func (r *Resolver) Resolve(name string) (Location, error) {
 	return loc, nil
 }
 
-func (r *Resolver) pkgDir(importPath string) (string, error) {
+type listResult struct {
+	dir    string
+	stderr string
+	err    error
+}
+
+func (r *Resolver) pkgDir(importPath string) listResult {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if d, ok := r.cache[importPath]; ok {
-		return d, nil
+	if res, ok := r.cache[importPath]; ok {
+		return res
 	}
 	cmd := exec.Command("go", "list", "-find", "-json", importPath)
 	cmd.Dir = r.dir
 	out, err := cmd.Output()
-	d := ""
-	if err == nil {
+	var res listResult
+	if err != nil {
+		res.err = err
+		var ee *exec.ExitError
+		if errors.As(err, &ee) {
+			res.stderr = strings.TrimSpace(string(ee.Stderr))
+		}
+	} else {
 		var p struct{ Dir string }
-		if jerr := json.Unmarshal(out, &p); jerr == nil {
-			d = p.Dir
+		if jerr := json.Unmarshal(out, &p); jerr != nil {
+			res.err = fmt.Errorf("decoding go list output: %w", jerr)
+		} else {
+			res.dir = p.Dir
 		}
 	}
-	r.cache[importPath] = d
-	return d, err
+	r.cache[importPath] = res
+	return res
 }
