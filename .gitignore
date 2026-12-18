@@ -1,0 +1,4 @@
+/coverage/
+*.out
+!/internal/profile/testdata/*.out
+/docs/superpowers/plans/

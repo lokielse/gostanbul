@@ -1,0 +1,40 @@
+{{template "head" .}}
+{{- if not .NoSource}}
+<p class="hint">Press <b>n</b> or <b>j</b> to go to the next uncovered block, <b>b</b>, <b>p</b> or <b>k</b> for the previous block.</p>
+{{- end}}
+</div>
+{{template "status" .}}
+{{- if .NoSource}}
+<div class="pad">
+<table class="coverage-summary functions">
+<thead>
+<tr>
+<th data-type="string" class="file">Function</th>
+<th data-type="number" class="abs">Line</th>
+<th data-type="number" class="pct">Statements</th>
+<th data-type="number" class="abs"></th>
+<th data-type="string" class="called">Called</th>
+</tr>
+</thead>
+<tbody>
+{{- range .Funcs}}
+<tr class="{{.Stmts.Level}}">
+<td class="file {{.Stmts.Level}}" data-value="{{.Name}}">{{.Name}}</td>
+<td class="abs" data-value="{{.Line}}">{{.Line}}</td>
+{{template "cells" .Stmts}}
+<td class="called" data-value="{{if .Called}}yes{{else}}no{{end}}">{{if .Called}}yes{{else}}<span class="fn-tag">not called</span>{{end}}</td>
+</tr>
+{{- end}}
+</tbody>
+</table>
+</div>
+{{- else}}
+<table class="source chroma">
+<tbody>
+{{- range .Lines}}
+<tr class="{{.Class}}"><td class="line-number"><a id="L{{.N}}" href="#L{{.N}}">{{.N}}</a></td><td class="line-hits">{{.Hits}}</td><td class="line-code">{{.Code}}{{if .NotCalled}}<span class="fn-tag">not called</span>{{end}}</td></tr>
+{{- end}}
+</tbody>
+</table>
+{{- end}}
+{{template "foot" .}}
