@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Go 覆盖率报告 · 布局草图 v1</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#fff; --line:#e4e7ec; --text:#1d2433; --muted:#6b7280;
+    --good:#16a34a; --mid:#d97706; --bad:#dc2626;
+    --good-bg:#dcfce7; --mid-bg:#fef3c7; --bad-bg:#fee2e2;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;color:var(--text);background:#eceef2}
+  .intro{max-width:1180px;margin:28px auto 8px;padding:0 20px}
+  .intro h1{font-size:22px;margin:0 0 4px}
+  .intro p{margin:0;color:var(--muted)}
+  .option{max-width:1180px;margin:22px auto 40px;padding:0 20px}
+  .opt-head{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}
+  .letter{display:inline-flex;width:30px;height:30px;border-radius:8px;background:#1d2433;color:#fff;align-items:center;justify-content:center;font-weight:700}
+  .opt-head h2{margin:0;font-size:18px}
+  .opt-head span{color:var(--muted)}
+  .frame{background:var(--bg);border:1px solid #d5d9e0;border-radius:12px;overflow:hidden;box-shadow:0 6px 24px rgba(16,24,40,.08)}
+  .chrome{height:30px;background:#e9ebef;border-bottom:1px solid #d5d9e0;display:flex;align-items:center;gap:6px;padding:0 12px}
+  .chrome i{width:10px;height:10px;border-radius:50%;background:#c8ccd3;display:block}
+  .chrome .url{margin-left:12px;font:12px var(--mono);color:var(--muted);background:#fff;border-radius:6px;padding:2px 10px}
+  .topbar{display:flex;align-items:center;gap:14px;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .brand{font-weight:700}
+  .crumb{color:var(--muted);font-family:var(--mono);font-size:13px}
+  .crumb b{color:var(--text);font-weight:600}
+  .spacer{flex:1}
+  .search{border:1px solid var(--line);border-radius:8px;padding:5px 10px;color:var(--muted);font-size:13px;width:220px;background:#fafbfc}
+  .search kbd{float:right;font:11px var(--mono);border:1px solid var(--line);border-radius:4px;padding:0 4px;background:#fff}
+  .theme{border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:13px}
+  .pad{padding:18px 20px}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .card .k{color:var(--muted);font-size:12px}
+  .card .v{font-size:26px;font-weight:700;letter-spacing:-.5px}
+  .card .s{color:var(--muted);font-size:12px;font-family:var(--mono)}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th{font-size:12px;color:var(--muted);text-align:left;font-weight:600;padding:8px 12px;border-bottom:1px solid var(--line);background:#fafbfc}
+  td{padding:8px 12px;border-bottom:1px solid #f0f2f5;font-family:var(--mono);font-size:13px}
+  tr:last-child td{border-bottom:none}
+  .name{color:#1f4ed8}
+  .dir::before{content:"▸ ";color:var(--muted)}
+  .bar{display:inline-block;width:140px;height:8px;border-radius:4px;background:#eef0f3;vertical-align:middle;margin-right:8px;overflow:hidden}
+  .bar>i{display:block;height:100%}
+  .g>i{background:var(--good)} .m>i{background:var(--mid)} .b>i{background:var(--bad)}
+  .pct{font-weight:600}
+  .pg{color:var(--good)} .pm{color:var(--mid)} .pb{color:var(--bad)}
+  .muted{color:var(--muted)}
+  /* B */
+  .split{display:grid;grid-template-columns:250px 1fr;min-height:430px}
+  .tree{background:var(--panel);border-right:1px solid var(--line);padding:10px 0;font:13px var(--mono)}
+  .tree div{padding:3px 14px;display:flex;justify-content:space-between;white-space:nowrap}
+  .tree .sel{background:#e8efff}
+  .tree .d1{padding-left:26px} .tree .d2{padding-left:40px}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+  .code{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;font:13px/1.65 var(--mono)}
+  .code .row{display:grid;grid-template-columns:44px 44px 1fr}
+  .code .ln{color:#9aa1ad;text-align:right;padding-right:10px}
+  .code .hit{color:var(--muted);text-align:right;padding-right:10px;font-size:12px}
+  .code .src{padding-left:12px;white-space:pre}
+  .code .miss{background:var(--bad-bg)} .code .miss .hit{color:var(--bad);font-weight:700}
+  .code .cov .src{box-shadow:inset 3px 0 0 var(--good)}
+  .kw{color:#8250df} .fn{color:#0550ae} .str{color:#0a3069} .cm{color:#8c959f}
+  .filehead{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .pill{border-radius:999px;padding:1px 10px;font-size:12px;font-weight:600}
+  .pill.m{background:var(--mid-bg);color:#92400e} .pill.g{background:var(--good-bg);color:#166534} .pill.b{background:var(--bad-bg);color:#991b1b}
+  .fnlist{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+  /* C */
+  .dash{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .panel h3{margin:0 0 10px;font-size:13px;color:var(--muted);font-weight:600}
+  .tm{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:42px;gap:3px;font:11px var(--mono);color:#fff}
+  .tm div{border-radius:4px;padding:4px 6px;overflow:hidden}
+  .rank div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f0f2f5;font:13px var(--mono)}
+  .rank div:last-child{border:none}
+  .pick{margin-top:12px;color:var(--muted);font-size:13px}
+  .pick b{color:var(--text)}
+  .footer{max-width:1180px;margin:0 auto 50px;padding:0 20px;color:var(--muted)}
+  .choose{margin-left:auto;border:1px solid #c8ccd3;background:#fff;border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer}
+  .choose.selected{background:#1d2433;color:#fff;border-color:#1d2433}
+  .choose.selected::after{content:" ✓"}
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>首页布局：三个方向</h1>
+  <p>先选整体结构。配色、字体、深色模式之后再细调。下面三个都是同一个假项目 <code>myproject</code> 的报告。</p>
+</div>
+
+<div class="options">
+<!-- ============ A ============ -->
+<section class="option">
+  <div class="opt-head"><span class="letter">A</span><h2>Istanbul 风格：汇总表，逐层进入</h2><span>和 JS 那边的 lcov-report 最像，熟悉、干净</span><button class="choose" data-choice="a" onclick="toggleSelect(this)">选这个</button></div>
+  <div class="frame">
+    <div class="chrome"><i></i><i></i><i></i><span class="url">you.github.io/myproject/coverage/</span></div>
+    <div class="topbar"><span class="brand">myproject</span><span class="crumb"><b>全部文件</b></span><span class="spacer"></span><span class="search">搜索文件 / 函数 <kbd>/</kbd></span><span class="theme">☀️</span></div>
+    <div class="pad">
+      <div class="cards">
+        <div class="card"><div class="k">语句覆盖率</div><div class="v pm">78.4%</div><div class="s">1,962 / 2,503</div></div>
+        <div class="card"><div class="k">函数覆盖率</div><div class="v pg">82.1%</div><div class="s">174 / 212</div></div>
+        <div class="card"><div class="k">文件</div><div class="v">46</div><div class="s">7 个低于 50%</div></div>
+        <div class="card"><div class="k">生成于</div><div class="v" style="font-size:18px;padding-top:6px">a1b2c3d</div><div class="s">main · 2026-12-17 18:02</div></div>
+      </div>
+      <table>
+        <tr><th>路径</th><th>语句</th><th></th><th>函数</th><th>未覆盖语句</th></tr>
+        <tr><td class="name dir">internal/auth/</td><td><span class="bar g"><i style="width:91%"></i></span></td><td class="pct pg">91.2%</td><td>12/13</td><td class="muted">27</td></tr>
+        <tr><td class="name dir">internal/store/</td><td><span class="bar m"><i style="width:53%"></i></span></td><td class="pct pm">52.7%</td><td>8/15</td><td class="muted">203</td></tr>
+        <tr><td class="name dir">internal/api/</td><td><span class="bar g"><i style="width:84%"></i></span></td><td class="pct pg">84.0%</td><td>41/47</td><td class="muted">96</td></tr>
+        <tr><td class="name dir">internal/queue/</td><td><span class="bar b"><i style="width:31%"></i></span></td><td class="pct pb">31.4%</td><td>5/18</td><td class="muted">188</td></tr>
+        <tr><td class="name dir">cmd/server/</td><td><span class="bar m"><i style="width:70%"></i></span></td><td class="pct pm">70.0%</td><td>3/4</td><td class="muted">12</td></tr>
+        <tr><td class="name">main.go</td><td><span class="bar g"><i style="width:100%"></i></span></td><td class="pct pg">100.0%</td><td>1/1</td><td class="muted">0</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ B ============ -->
+<section class="option">
+  <div class="opt-head"><span class="letter">B</span><h2>IDE 风格：左侧常驻目录树，右侧看内容</h2><span>像在 VS Code 里翻文件，切换文件不用来回跳页</span><button class="choose" data-choice="b" onclick="toggleSelect(this)">选这个</button></div>
+  <div class="frame">
+    <div class="chrome"><i></i><i></i><i></i><span class="url">you.github.io/myproject/coverage/internal/store/db.go.html#L44</span></div>
+    <div class="topbar"><span class="brand">myproject</span><span class="pill m">78.4% 语句</span><span class="pill g">82.1% 函数</span><span class="spacer"></span><span class="search">搜索文件 / 函数 <kbd>/</kbd></span><span class="theme">☀️</span></div>
+    <div class="split">
+      <div class="tree">
+        <div><span>▾ internal</span><span class="pm">72%</span></div>
+        <div class="d1"><span>▸ api</span><span class="pg">84%</span></div>
+        <div class="d1"><span>▸ auth</span><span class="pg">91%</span></div>
+        <div class="d1"><span>▸ queue</span><span class="pb">31%</span></div>
+        <div class="d1"><span>▾ store</span><span class="pm">53%</span></div>
+        <div class="d2 sel"><span><i class="dot" style="background:var(--mid)"></i>db.go</span><span class="pm">53%</span></div>
+        <div class="d2"><span><i class="dot" style="background:var(--good)"></i>cache.go</span><span class="pg">88%</span></div>
+        <div class="d2"><span><i class="dot" style="background:var(--bad)"></i>migrate.go</span><span class="pb">12%</span></div>
+        <div><span>▸ cmd</span><span class="pm">70%</span></div>
+        <div><span><i class="dot" style="background:var(--good)"></i>main.go</span><span class="pg">100%</span></div>
+      </div>
+      <div class="pad">
+        <div class="filehead"><b style="font-family:var(--mono)">internal/store/db.go</b><span class="pill m">52.7%</span><span class="muted">函数：</span>
+          <span class="pill g">Open 100%</span><span class="pill m">Get 80%</span><span class="pill b">Migrate 0%</span></div>
+        <div class="code">
+          <div class="row"><span class="ln">40</span><span class="hit"></span><span class="src"><span class="cm">// Get 按 id 读取一条记录</span></span></div>
+          <div class="row cov"><span class="ln">41</span><span class="hit">×3</span><span class="src"><span class="kw">func</span> (s *Store) <span class="fn">Get</span>(ctx context.Context, id <span class="kw">int64</span>) (*Item, <span class="kw">error</span>) {</span></div>
+          <div class="row cov"><span class="ln">42</span><span class="hit">×3</span><span class="src">    row, err := s.<span class="fn">query</span>(ctx, <span class="str">"SELECT * FROM items WHERE id=?"</span>, id)</span></div>
+          <div class="row"><span class="ln">43</span><span class="hit"></span><span class="src">    <span class="kw">if</span> err != <span class="kw">nil</span> {</span></div>
+          <div class="row miss"><span class="ln">44</span><span class="hit">×0</span><span class="src">        <span class="kw">return</span> <span class="kw">nil</span>, fmt.<span class="fn">Errorf</span>(<span class="str">"get %d: %w"</span>, id, err)</span></div>
+          <div class="row"><span class="ln">45</span><span class="hit"></span><span class="src">    }</span></div>
+          <div class="row cov"><span class="ln">46</span><span class="hit">×3</span><span class="src">    <span class="kw">return</span> <span class="fn">scanItem</span>(row)</span></div>
+          <div class="row"><span class="ln">47</span><span class="hit"></span><span class="src">}</span></div>
+          <div class="row"><span class="ln">48</span><span class="hit"></span><span class="src"></span></div>
+          <div class="row miss"><span class="ln">49</span><span class="hit">×0</span><span class="src"><span class="kw">func</span> (s *Store) <span class="fn">Migrate</span>(ctx context.Context) <span class="kw">error</span> {</span></div>
+          <div class="row miss"><span class="ln">50</span><span class="hit">×0</span><span class="src">    <span class="kw">return</span> migrations.<span class="fn">Run</span>(ctx, s.db)</span></div>
+          <div class="row"><span class="ln">51</span><span class="hit"></span><span class="src">}</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ C ============ -->
+<section class="option">
+  <div class="opt-head"><span class="letter">C</span><h2>仪表盘风格：热力图 + “最该补测试”排行</h2><span>一眼看出薄弱区域，表格放在下面</span><button class="choose" data-choice="c" onclick="toggleSelect(this)">选这个</button></div>
+  <div class="frame">
+    <div class="chrome"><i></i><i></i><i></i><span class="url">you.github.io/myproject/coverage/</span></div>
+    <div class="topbar"><span class="brand">myproject</span><span class="pill m">78.4% 语句</span><span class="pill g">82.1% 函数</span><span class="muted" style="font-size:12px">main · a1b2c3d</span><span class="spacer"></span><span class="search">搜索文件 / 函数 <kbd>/</kbd></span><span class="theme">☀️</span></div>
+    <div class="pad">
+      <div class="dash">
+        <div class="panel">
+          <h3>覆盖率热力图（方块大小 = 代码量，颜色 = 覆盖率）</h3>
+          <div class="tm">
+            <div style="grid-column:span 3;grid-row:span 2;background:#16a34a">internal/api<br>84%</div>
+            <div style="grid-column:span 2;grid-row:span 2;background:#d97706">internal/store<br>53%</div>
+            <div style="grid-row:span 2;background:#dc2626">queue<br>31%</div>
+            <div style="grid-column:span 2;grid-row:span 2;background:#15803d">internal/auth<br>91%</div>
+            <div style="grid-column:span 2;background:#ea9a2a">cmd/server 70%</div>
+            <div style="grid-column:span 2;background:#16a34a">pkg/util 95%</div>
+            <div style="grid-column:span 2;background:#e15a3a">migrate.go 12%</div>
+            <div style="grid-column:span 2;background:#22a556">main.go 100%</div>
+          </div>
+        </div>
+        <div class="panel rank">
+          <h3>最该补测试的函数（未覆盖语句最多）</h3>
+          <div><span>queue.(*Worker).Run</span><span class="pb">0% · 46 句</span></div>
+          <div><span>store.Migrate</span><span class="pb">0% · 31 句</span></div>
+          <div><span>api.(*Server).handleUpload</span><span class="pm">38% · 27 句</span></div>
+          <div><span>queue.retryWithBackoff</span><span class="pb">12% · 22 句</span></div>
+          <div><span>store.(*Store).Tx</span><span class="pm">55% · 18 句</span></div>
+        </div>
+      </div>
+      <table style="margin-top:14px">
+        <tr><th>路径</th><th>语句</th><th></th><th>函数</th></tr>
+        <tr><td class="name dir">internal/queue/</td><td><span class="bar b"><i style="width:31%"></i></span></td><td class="pct pb">31.4%</td><td>5/18</td></tr>
+        <tr><td class="name dir">internal/store/</td><td><span class="bar m"><i style="width:53%"></i></span></td><td class="pct pm">52.7%</td><td>8/15</td></tr>
+        <tr><td class="name dir muted">… 按覆盖率从低到高排</td><td></td><td></td><td></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+</div>
+<div class="footer">点“选这个”或在对话里告诉我你倾向哪一个，或者想把哪几个的部分拼起来（比如“B 的目录树 + C 的排行”）。</div>
+</body>
+</html>
