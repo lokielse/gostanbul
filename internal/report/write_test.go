@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"flag"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -338,5 +339,30 @@ func TestWriteRelativeLinks(t *testing.T) {
 	}
 	if !strings.Contains(index, "<!-- widgets -->") {
 		t.Error("index lacks widgets slot")
+	}
+}
+
+func TestWriteRejectsEscapingPath(t *testing.T) {
+	for _, rel := range []string{"../evil.go", "/etc/x.go", "a/../../evil.go"} {
+		t.Run(rel, func(t *testing.T) {
+			parent := t.TempDir()
+			out := filepath.Join(parent, "out", "cov")
+			f := simpleFile(rel, m(1, 1, 1, 1, 1, 1))
+			r := &analyze.Report{
+				Title: "t", Module: "m", Mode: "set",
+				Packages: []*analyze.Package{{Path: path.Dir(rel), Files: []*analyze.File{f}, Metrics: f.Metrics}},
+				Metrics:  f.Metrics,
+			}
+			err := Write(r, goldenOpts(out))
+			if err == nil || !strings.Contains(err.Error(), rel) {
+				t.Fatalf("err = %v, want error naming %q", err, rel)
+			}
+			if _, err := os.Stat(out); !os.IsNotExist(err) {
+				t.Errorf("output dir created despite error: %v", err)
+			}
+			if got := allFiles(t, parent); len(got) != 0 {
+				t.Errorf("files written: %v", keys(got))
+			}
+		})
 	}
 }

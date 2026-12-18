@@ -81,6 +81,9 @@ type page struct {
 // Write renders the HTML report, assets and summary.json into opt.OutDir.
 // Only generated paths are written; nothing in OutDir is deleted.
 func Write(r *analyze.Report, opt Options) error {
+	if err := checkPaths(r); err != nil {
+		return err
+	}
 	w := writer{r: r, opt: opt}
 	if err := w.assets(); err != nil {
 		return err
@@ -105,6 +108,25 @@ func Write(r *analyze.Report, opt Options) error {
 			if err := w.filePage(f); err != nil {
 				return err
 			}
+		}
+	}
+	return nil
+}
+
+// checkPaths rejects package paths and file Rels that would resolve outside
+// OutDir (absolute, "..", or OS-reserved names), before anything is written.
+func checkPaths(r *analyze.Report) error {
+	local := func(p string) bool {
+		return !strings.HasPrefix(p, "/") && filepath.IsLocal(filepath.FromSlash(p))
+	}
+	for _, p := range r.Packages {
+		for _, f := range p.Files {
+			if !local(f.Rel) {
+				return fmt.Errorf("report: file path %q escapes the output directory", f.Rel)
+			}
+		}
+		if p.Path != "." && !local(p.Path) {
+			return fmt.Errorf("report: package path %q escapes the output directory", p.Path)
 		}
 	}
 	return nil
