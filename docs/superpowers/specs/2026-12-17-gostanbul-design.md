@@ -1,7 +1,7 @@
 # gostanbul — Design
 
 - Date: 2026-12-17
-- Status: draft, awaiting author approval
+- Status: approved; implemented
 - Repo: `github.com/lokielse/gostanbul` (private)
 - Mockups: `docs/mockups/layout-v2.html` (option A + source page are the target look)
 
@@ -164,7 +164,7 @@ versions started body blocks at `{` and ended after `}`. Both shapes must be han
   resolve via `go list -json` on the package import paths. In the report they live under
   `_ext/<full import path>/…` and are listed by full import path in the same flat package list.
 - Source is always needed for analysis (lines and functions require parsing); `-no-source` affects
-  output only. An unresolvable file is an error with a clear message naming the file.
+  output only. Non-`.go` names and files that cannot be found are skipped with a warning on stderr, excluded from totals and listed under `skipped` in `summary.json` (see §5.2); other resolution failures (e.g. `go` cannot run) are errors.
 
 ### 5.5 Report structure
 
