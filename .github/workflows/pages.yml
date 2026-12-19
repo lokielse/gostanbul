@@ -34,7 +34,7 @@ jobs:
         run: |
           from pathlib import Path
 
-          snippet = """<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KJCKSQRW"></script>
+          snippet = """<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K6HLXDH6"></script>
           <script>
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
