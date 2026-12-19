@@ -29,6 +29,23 @@ jobs:
           go-version-file: go.mod
       - run: go test -coverprofile=coverage.out ./...
       - run: go run . -title gostanbul -o coverage
+      - name: Add Google Tag Manager to the live demo
+        shell: python
+        run: |
+          from pathlib import Path
+
+          snippet = """<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KJCKSQRW"></script>
+          <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+          </script>
+          """
+          for page in Path("coverage").rglob("*.html"):
+              html = page.read_text(encoding="utf-8")
+              if "</head>" not in html:
+                  raise ValueError(f"Missing </head> in {page}")
+              page.write_text(html.replace("</head>", snippet + "</head>", 1), encoding="utf-8")
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
